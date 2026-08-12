@@ -1,0 +1,161 @@
+services:
+  postgres:
+    image: postgres:16.3
+    restart: always
+    environment:
+      POSTGRES_USER: woyo
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: woyo
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  minio:
+    image: minio/minio:latest
+    restart: always
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    expose:
+      - "9000"
+      - "9001"
+    volumes:
+      - minio-data:/data
+
+  woyo:
+    build: .
+    restart: always
+    expose:
+      - "8000"
+    env_file:
+      - .env
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/woyo
+      DB_USERNAME: woyo
+      DB_PASSWORD: ${DB_PASSWORD}
+      PORT: 8000
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY}
+      SERVICE_ENV: prod
+    depends_on:
+      - postgres
+      - minio
+    volumes:
+      - ./uploads:/app/uploads
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  woyo-staging:
+    build: ./staging
+    restart: always
+    expose:
+      - "8000"
+    env_file:
+      - .env.staging
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/woyo_staging
+      DB_USERNAME: woyo
+      DB_PASSWORD: ${DB_PASSWORD}
+      PORT: 8000
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY}
+      SERVICE_ENV: staging
+    depends_on:
+      - postgres
+      - minio
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    restart: always
+    volumes:
+      - ./observability/prometheus:/etc/prometheus
+      - prometheus-data:/prometheus
+    command: ["--config.file=/etc/prometheus/prometheus.yml"]
+    expose:
+      - "9090"
+
+  loki:
+    image: grafana/loki:3.1.0
+    restart: always
+    volumes:
+      - ./observability/loki:/etc/loki
+      - loki-data:/tmp/loki
+    command: ["-config.file=/etc/loki/loki-config.yml"]
+    expose:
+      - "3100"
+
+  promtail:
+    image: grafana/promtail:3.1.0
+    restart: always
+    volumes:
+      - ./observability/promtail:/etc/promtail
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: ["-config.file=/etc/promtail/promtail-config.yml"]
+    depends_on:
+      - loki
+
+  tempo:
+    image: grafana/tempo:2.5.0
+    restart: always
+    volumes:
+      - ./observability/tempo:/etc/tempo
+      - tempo-data:/tmp/tempo
+    command: ["-config.file=/etc/tempo/tempo.yml"]
+    expose:
+      - "3200"
+      - "4318"
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    restart: always
+    volumes:
+      - ./observability/alertmanager:/etc/alertmanager
+    expose:
+      - "9093"
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    restart: always
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning
+      - grafana-data:/var/lib/grafana
+    environment:
+      GF_SERVER_ROOT_URL: https://grafana.<domaine-prive>
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+    expose:
+      - "3000"
+    depends_on:
+      - prometheus
+      - loki
+      - tempo
+
+  caddy:
+    image: caddy:2-alpine
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy-data:/data
+      - caddy-config:/config
+      - /var/www:/var/www:ro
+    depends_on:
+      - woyo
+      - woyo-staging
+      - minio
+      - grafana
+
+volumes:
+  postgres-data:
+  caddy-data:
+  caddy-config:
+  minio-data:
+  prometheus-data:
+  loki-data:
+  tempo-data:
+  grafana-data:

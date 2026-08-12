@@ -1,0 +1,50 @@
+# Woyo — Observabilite & IA-Ops
+
+Configuration source-of-truth de la stack d'observabilite de Woyo
+(Prometheus, Grafana, Loki, Promtail, Tempo, Alertmanager), deployee sur
+le VPS staging (`<VPS_IP>`, `/opt/woyo/observability/`).
+
+Fil rouge : backend Woyo (Spring Boot + PostgreSQL), meme methode que le
+dossier pratique "Observabilite & IA-Ops" (FINERE SOFT, Juillet 2026).
+
+## Structure
+
+```
+prometheus/          scrape config + regles d'alerte
+loki/                 stockage logs (filesystem, retention 7j)
+promtail/             collecte des logs Docker, parse JSON, labels level/service
+tempo/                stockage traces (local)
+alertmanager/         routage des alertes (Slack a configurer au module 7)
+grafana/provisioning/ datasources (Prometheus/Loki/Tempo) + dashboards en code
+docker-compose.full-reference.yml   copie du docker-compose.yml complet du VPS
+                                     (app Woyo + observabilite partagent le
+                                     meme reseau Docker et le meme fichier)
+```
+
+## Deploiement
+
+Ces fichiers sont copies tels quels dans `/opt/woyo/observability/` sur le
+VPS. Le `docker-compose.yml` reel du VPS (qui fait aussi tourner l'app Woyo)
+inclut les services observabilite avec les memes chemins de volumes que
+ci-dessus — voir `docker-compose.full-reference.yml` pour la definition
+complete des services.
+
+Grafana : https://grafana.<domaine-prive> (identifiants prives,
+voir gestionnaire de mots de passe).
+
+## Etat des modules
+
+- [x] Module 1 — Environnement Docker Compose
+- [x] Module 2 — Logs JSON structures (`correlation_id`, `user_id`)
+- [x] Module 3 — Metriques Actuator + Micrometer + Prometheus (+ metriques metier)
+- [x] Module 4 — Dashboard Grafana provisionne en code (`Woyo - Golden Signals`)
+- [ ] Module 5 — Loki / LogQL (config faite au module 1, requetes validees au module 2)
+- [ ] Module 6 — Traces OpenTelemetry + Tempo
+- [ ] Module 7 — Alerting Prometheus + Alertmanager + SLO
+- [ ] Module 8 — Pipeline CI/CD dedie a l'observabilite
+- [ ] Module 9 — IA-Ops (serveur MCP lecture seule)
+
+Note d'historique : les modules 1 a 4 ont ete construits directement sur le
+VPS avant la creation de ce depot — ils sont donc regroupes dans le premier
+commit/tag plutot que d'avoir un tag par module comme le recommande le
+dossier. A partir du module 5, chaque module recoit son propre commit+tag.

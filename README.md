@@ -39,7 +39,7 @@ voir gestionnaire de mots de passe).
 - [x] Module 3 — Metriques Actuator + Micrometer + Prometheus (+ metriques metier)
 - [x] Module 4 — Dashboard Grafana provisionne en code (`Woyo - Golden Signals`)
 - [ ] Module 5 — Loki / LogQL (config faite au module 1, requetes validees au module 2)
-- [ ] Module 6 — Traces OpenTelemetry + Tempo
+- [x] Module 6 — Traces OpenTelemetry + Tempo (agent javaagent, lien logs -> traces via trace_id)
 - [ ] Module 7 — Alerting Prometheus + Alertmanager + SLO
 - [ ] Module 8 — Pipeline CI/CD dedie a l'observabilite
 - [ ] Module 9 — IA-Ops (serveur MCP lecture seule)

@@ -36,9 +36,13 @@ services:
       PORT: 8000
       GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY}
       SERVICE_ENV: prod
+      OTEL_SERVICE_NAME: woyo-api
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318
+      OTEL_RESOURCE_ATTRIBUTES: service.env=prod
     depends_on:
       - postgres
       - minio
+      - tempo
     volumes:
       - ./uploads:/app/uploads
     logging:
@@ -59,9 +63,13 @@ services:
       PORT: 8000
       GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY}
       SERVICE_ENV: staging
+      OTEL_SERVICE_NAME: woyo-api
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318
+      OTEL_RESOURCE_ATTRIBUTES: service.env=staging
     depends_on:
       - postgres
       - minio
+      - tempo
     logging:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }

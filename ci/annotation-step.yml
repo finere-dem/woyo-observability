@@ -1,0 +1,33 @@
+# Extrait du workflow GitHub Actions (repo MaliTrans, .github/workflows/deploy-staging.yml)
+# Module 8 : poste une annotation Grafana a chaque deploiement reussi, pour
+# correler visuellement les deploiements avec les graphes (erreurs, latence...).
+#
+# Compte de service dedie, role Editor (le minimum requis par l'API Annotations,
+# distinct du compte Viewer utilise par le serveur MCP en Module 9). Le token
+# est stocke uniquement en secret GitHub Actions (GRAFANA_ANNOTATION_TOKEN),
+# jamais commite.
+#
+# Piege rencontre : un curl -d "{\"text\":\"...${{ github.sha }}...\"}" inline
+# renvoyait HTTP 400 "bad request data" sur le runner GitHub (mais pas en
+# local) - probablement un souci d'echappement des guillemets combine a la
+# syntaxe ${{ }}. Fixe en ecrivant le JSON dans un fichier via printf (le SHA
+# passe par un env: au niveau du step, pas par une substitution inline) puis
+# en postant avec --data @fichier.
+
+- name: Annotation Grafana (deploiement reussi)
+  if: success()
+  env:
+    SHA: ${{ github.sha }}
+  run: |
+    printf '{"text":"Deploiement staging - commit %s","tags":["deploy","staging","woyo-api"]}' "$SHA" > /tmp/grafana_annotation.json
+    echo "Payload envoye:"
+    cat /tmp/grafana_annotation.json
+    CODE=$(curl -s -o /tmp/grafana_annotation_response.json -w "%{http_code}" -X POST "https://<votre-grafana>/api/annotations" \
+      -H "Authorization: Bearer ${{ secrets.GRAFANA_ANNOTATION_TOKEN }}" \
+      -H "Content-Type: application/json" \
+      --data @/tmp/grafana_annotation.json)
+    echo "Grafana annotation HTTP status: $CODE"
+    cat /tmp/grafana_annotation_response.json
+    if [ "$CODE" != "200" ]; then
+      echo "::warning::L'annotation Grafana a echoue (HTTP $CODE) - le deploiement reste valide"
+    fi

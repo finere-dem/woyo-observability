@@ -41,7 +41,7 @@ voir gestionnaire de mots de passe).
 - [ ] Module 5 — Loki / LogQL (config faite au module 1, requetes validees au module 2)
 - [x] Module 6 — Traces OpenTelemetry + Tempo (agent javaagent, lien logs -> traces via trace_id)
 - [x] Module 7 — Alerting Prometheus + Alertmanager + SLO (Slack, teste de bout en bout)
-- [ ] Module 8 — Pipeline CI/CD dedie a l'observabilite
+- [x] Module 8 — Annotation Grafana a chaque deploiement CI/CD (`ci/annotation-step.yml`)
 - [x] Module 9 — IA-Ops (serveur MCP lecture seule, `mcp-obs/`)
 
 ## Module 9 — IA-Ops
@@ -65,6 +65,16 @@ claude mcp add woyo-obs \
 `CLAUDE.md` (dans `mcp-obs/`) donne a l'IA le contexte : noms de metriques
 metier, labels, schema des logs, regles d'alerte — et la regle "lecture
 seule, toujours proposer avant d'agir".
+
+## Module 8 — CI/CD observabilite
+
+Le pipeline de deploiement staging (repo MaliTrans) poste une annotation
+Grafana a chaque deploiement reussi, via un compte de service dedie role
+**Editor** (`GRAFANA_ANNOTATION_TOKEN`, distinct du compte Viewer du Module
+9). Ca permet de voir directement sur les dashboards quand un deploiement a
+eu lieu, pour corroler avec un pic d'erreurs ou de latence. Voir
+`ci/annotation-step.yml` pour l'extrait de workflow et le piege
+d'echappement rencontre (curl inline vs printf + fichier).
 
 Note d'historique : les modules 1 a 4 ont ete construits directement sur le
 VPS avant la creation de ce depot — ils sont donc regroupes dans le premier

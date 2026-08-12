@@ -2,7 +2,7 @@
 
 Configuration source-of-truth de la stack d'observabilite de Woyo
 (Prometheus, Grafana, Loki, Promtail, Tempo, Alertmanager), deployee sur
-le VPS staging (`<VPS_IP>`, `/opt/woyo/observability/`).
+un VPS staging (`<VPS_IP>`, `/opt/woyo/observability/`).
 
 Fil rouge : backend Woyo (Spring Boot + PostgreSQL), meme methode que le
 dossier pratique "Observabilite & IA-Ops" (FINERE SOFT, Juillet 2026).
@@ -29,7 +29,7 @@ inclut les services observabilite avec les memes chemins de volumes que
 ci-dessus — voir `docker-compose.full-reference.yml` pour la definition
 complete des services.
 
-Grafana : https://grafana.<domaine-prive> (identifiants prives,
+Grafana : `https://grafana.<domaine-prive>` (identifiants prives,
 voir gestionnaire de mots de passe).
 
 ## Etat des modules

@@ -123,7 +123,7 @@ services:
       - ./observability/grafana/provisioning:/etc/grafana/provisioning
       - grafana-data:/var/lib/grafana
     environment:
-      GF_SERVER_ROOT_URL: https://grafana.<domaine-prive>
+      GF_SERVER_ROOT_URL: ${GRAFANA_ROOT_URL}
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
     expose:

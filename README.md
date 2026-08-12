@@ -14,7 +14,7 @@ prometheus/          scrape config + regles d'alerte
 loki/                 stockage logs (filesystem, retention 7j)
 promtail/             collecte des logs Docker, parse JSON, labels level/service
 tempo/                stockage traces (local)
-alertmanager/         routage des alertes (Slack a configurer au module 7)
+alertmanager/         routage des alertes vers Slack (module 7)
 grafana/provisioning/ datasources (Prometheus/Loki/Tempo) + dashboards en code
 docker-compose.full-reference.yml   copie du docker-compose.yml complet du VPS
                                      (app Woyo + observabilite partagent le
@@ -40,7 +40,7 @@ voir gestionnaire de mots de passe).
 - [x] Module 4 — Dashboard Grafana provisionne en code (`Woyo - Golden Signals`)
 - [ ] Module 5 — Loki / LogQL (config faite au module 1, requetes validees au module 2)
 - [x] Module 6 — Traces OpenTelemetry + Tempo (agent javaagent, lien logs -> traces via trace_id)
-- [ ] Module 7 — Alerting Prometheus + Alertmanager + SLO
+- [x] Module 7 — Alerting Prometheus + Alertmanager + SLO (Slack, teste de bout en bout)
 - [ ] Module 8 — Pipeline CI/CD dedie a l'observabilite
 - [ ] Module 9 — IA-Ops (serveur MCP lecture seule)
 

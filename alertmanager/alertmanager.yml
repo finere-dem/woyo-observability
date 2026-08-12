@@ -1,5 +1,17 @@
+# Alertmanager ne fait pas de substitution de variables d'environnement :
+# ${SLACK_WEBHOOK_URL} ci-dessous est un placeholder pour ce depot public.
+# Sur le VPS, la vraie URL du webhook Slack est ecrite en dur dans ce
+# fichier (jamais commitee).
 route:
-  receiver: default
+  receiver: slack
+  group_by: [alertname, service]
+  group_wait: 30s
+  repeat_interval: 4h
 
 receivers:
-  - name: default
+  - name: slack
+    slack_configs:
+      - api_url: "${SLACK_WEBHOOK_URL}"
+        channel: "#all-woyo-alerts"
+        title: "{{ .CommonAnnotations.summary }}"
+        text: "{{ range .Alerts }}{{ .Labels.alertname }} ({{ .Labels.env }}) — {{ .Labels.severity }}\n{{ end }}"

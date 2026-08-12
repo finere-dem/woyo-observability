@@ -1,3 +1,36 @@
 groups:
-  - name: woyo-placeholder
-    rules: []
+  - name: woyo-slo
+    rules:
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m])) by (env)
+          / sum(rate(http_server_requests_seconds_count[5m])) by (env)
+          > 0.05
+        for: 5m
+        labels: { severity: critical, service: woyo-api }
+        annotations:
+          summary: "Taux d'erreurs 5xx > 5% depuis 5 min ({{ $labels.env }})"
+
+      - alert: HighLatencyP95
+        expr: |
+          histogram_quantile(0.95, sum by (le, env) (rate(http_server_requests_seconds_bucket[5m])))
+          > 0.5
+        for: 10m
+        labels: { severity: warning, service: woyo-api }
+        annotations:
+          summary: "Latence p95 > 500ms depuis 10 min ({{ $labels.env }})"
+
+      - alert: JvmHeapHigh
+        expr: |
+          jvm_memory_used_bytes{area="heap"} / jvm_memory_max_bytes{area="heap"} > 0.9
+        for: 5m
+        labels: { severity: critical, service: woyo-api }
+        annotations:
+          summary: "Heap JVM > 90% (risque OOM) sur {{ $labels.env }}"
+
+      - alert: TargetDown
+        expr: up{job=~"woyo.*"} == 0
+        for: 2m
+        labels: { severity: critical, service: woyo-api }
+        annotations:
+          summary: "Cible {{ $labels.job }} injoignable depuis 2 min"

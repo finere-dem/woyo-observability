@@ -42,7 +42,29 @@ voir gestionnaire de mots de passe).
 - [x] Module 6 — Traces OpenTelemetry + Tempo (agent javaagent, lien logs -> traces via trace_id)
 - [x] Module 7 — Alerting Prometheus + Alertmanager + SLO (Slack, teste de bout en bout)
 - [ ] Module 8 — Pipeline CI/CD dedie a l'observabilite
-- [ ] Module 9 — IA-Ops (serveur MCP lecture seule)
+- [x] Module 9 — IA-Ops (serveur MCP lecture seule, `mcp-obs/`)
+
+## Module 9 — IA-Ops
+
+Serveur MCP minimal (`mcp-obs/server.py`), lecture seule, qui interroge
+Prometheus/Loki/Tempo via le proxy Grafana (compte de service role
+**Viewer**, jamais admin). Tools : `promql`, `promql_range`, `logql`,
+`firing_alerts`, `trace`.
+
+```
+cd mcp-obs
+python -m venv .venv
+.venv/Scripts/pip install -r requirements.txt   # ou .venv/bin/pip sous Linux/macOS
+
+claude mcp add woyo-obs \
+  -e GRAFANA_URL="https://<votre-grafana>" \
+  -e GRAFANA_TOKEN="<token du compte de service Viewer>" \
+  -- .venv/Scripts/python.exe server.py
+```
+
+`CLAUDE.md` (dans `mcp-obs/`) donne a l'IA le contexte : noms de metriques
+metier, labels, schema des logs, regles d'alerte — et la regle "lecture
+seule, toujours proposer avant d'agir".
 
 Note d'historique : les modules 1 a 4 ont ete construits directement sur le
 VPS avant la creation de ce depot — ils sont donc regroupes dans le premier

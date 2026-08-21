@@ -34,3 +34,16 @@ groups:
         labels: { severity: critical, service: woyo-api }
         annotations:
           summary: "Cible {{ $labels.job }} injoignable depuis 2 min"
+
+      # HighErrorRate ne couvre que les 5xx. Un endpoint qui renvoie un
+      # contrat casse (mauvais code HTTP, message technique brut) le fait
+      # souvent en 4xx, invisible pour cette alerte-la : c'est exactement
+      # le cas du bug SUBSCRIPTION_REQUIRED du 21/08/2026, jamais remonte.
+      - alert: HighClientErrorRate
+        expr: |
+          sum(increase(http_server_requests_seconds_count{status=~"4.."}[5m])) by (env, uri)
+          > 10
+        for: 2m
+        labels: { severity: warning, service: woyo-api }
+        annotations:
+          summary: "Plus de 10 erreurs 4xx / 5 min sur {{ $labels.uri }} ({{ $labels.env }})"
